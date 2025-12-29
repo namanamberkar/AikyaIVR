@@ -1,345 +1,340 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Phone, 
-  PhoneMissed, 
-  PhoneForwarded, 
-  Calendar, 
-  TrendingUp, 
-  User, 
-  ExternalLink, 
-  MessageSquare, 
-  Search, 
-  CheckCircle2, 
-  Clock, 
-  ArrowRight, 
-  Plus,
-  ShieldCheck,
-  Activity,
-  History
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotelVoice - Call Operations Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .animate-ping-slow { animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+        [v-cloak] { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
 
-/**
- * DEPLOYMENT NOTE FOR GITHUB PAGES:
- * 1. Create a React project: `npm create vite@latest hotel-tracker -- --template react`
- * 2. Install dependencies: `npm install lucide-react` and setup Tailwind CSS.
- * 3. Copy this code into `src/App.jsx`.
- * 4. Install gh-pages: `npm install gh-pages --save-dev`.
- * 5. Add `"homepage": "https://yourusername.github.io/hotel-tracker"` to package.json.
- * 6. Run `npm run build` then `npm run deploy`.
- */
-
-const getTodayDate = () => new Date().toISOString().split('T')[0];
-
-const INITIAL_CALLS = [
-  { id: '1', number: '+91 98765 43210', name: 'Rahul Sharma', time: '10:30 AM', date: getTodayDate(), status: 'Completed', duration: '5m 12s', source: 'Direct', manager: 'Vikram', type: 'Reservation' },
-  { id: '2', number: '+91 88822 11000', name: 'Unknown', time: '11:15 AM', date: getTodayDate(), status: 'Ongoing', duration: 'Live', source: 'Booking.com', manager: 'Priya', type: 'Inquiry' },
-  { id: '3', number: '+91 77766 55443', name: 'Sarah Miller', time: '12:05 PM', date: getTodayDate(), status: 'Completed', duration: '2m 45s', source: 'Airbnb', manager: 'Rahul', type: 'Modification' },
-  { id: '4', number: '+91 90000 12345', name: 'Amit Varma', time: '01:20 PM', date: getTodayDate(), status: 'Missed', duration: '0s', source: 'Direct', manager: 'None', type: 'Room Service' },
-];
-
-const StatCard = ({ title, value, subtext, icon: Icon, colorClass }) => (
-  <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-start justify-between">
-    <div>
-      <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">{title}</p>
-      <h3 className="text-3xl font-bold mt-1 text-gray-900">{value}</h3>
-      <p className={`text-xs mt-2 font-medium ${colorClass}`}>{subtext}</p>
-    </div>
-    <div className={`p-3 rounded-lg bg-opacity-10 ${colorClass.replace('text-', 'bg-')}`}>
-      <Icon className={`w-6 h-6 ${colorClass}`} />
-    </div>
-  </div>
-);
-
-export default function App() {
-  const [calls, setCalls] = useState(INITIAL_CALLS);
-  const [filter, setFilter] = useState('All');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDate, setSelectedDate] = useState(getTodayDate());
-
-  const simulateIncomingCall = () => {
-    const sources = ['Airbnb', 'Booking.com', 'Direct'];
-    const managers = ['Vikram', 'Priya', 'Rahul', 'Anita'];
-    const statuses = ['Completed', 'Missed', 'Ongoing'];
-    
-    const randomSource = sources[Math.floor(Math.random() * sources.length)];
-    const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
-    const randomManager = randomStatus === 'Missed' ? 'None' : managers[Math.floor(Math.random() * managers.length)];
-    
-    const newCall = {
-      id: Date.now().toString(),
-      number: `+91 ${Math.floor(7000000000 + Math.random() * 2999999999)}`,
-      name: 'New Inquiry',
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      date: selectedDate,
-      status: randomStatus,
-      duration: randomStatus === 'Ongoing' ? 'Live' : (randomStatus === 'Missed' ? '0s' : '2m 15s'),
-      source: randomSource,
-      manager: randomManager,
-      type: 'Potential Booking'
-    };
-    setCalls(prev => [newCall, ...prev]);
-  };
-
-  const filteredCalls = calls.filter(call => {
-    const matchesFilter = filter === 'All' || call.status === filter;
-    const matchesSearch = call.number.includes(searchTerm) || 
-                          call.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          call.manager.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesDate = call.date === selectedDate;
-    return matchesFilter && matchesSearch && matchesDate;
-  });
-
-  return (
-    <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
-      {/* Sidebar */}
-      <aside className="fixed left-0 top-0 h-screen w-64 bg-slate-900 text-white p-6 hidden lg:block overflow-y-auto">
-        <div className="flex items-center gap-2 mb-10">
-          <div className="bg-blue-500 p-2 rounded-lg">
-            <Phone className="w-6 h-6 text-white" />
-          </div>
-          <span className="text-xl font-bold tracking-tight">HotelVoice</span>
+    <!-- Sidebar -->
+    <aside class="fixed left-0 top-0 h-screen w-64 bg-slate-900 text-white p-6 hidden lg:block overflow-y-auto">
+        <div class="flex items-center gap-2 mb-10">
+            <div class="bg-blue-500 p-2 rounded-lg">
+                <i data-lucide="phone" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight">HotelVoice</span>
         </div>
         
-        <nav className="space-y-2 mb-10 text-left">
-          <button className="flex items-center gap-3 w-full p-3 bg-blue-600 rounded-lg text-sm font-medium">
-            <TrendingUp className="w-5 h-5" /> Dashboard
-          </button>
-          <button className="flex items-center gap-3 w-full p-3 hover:bg-slate-800 rounded-lg text-sm font-medium text-slate-400 transition">
-            <User className="w-5 h-5" /> Guest Directory
-          </button>
-          <button className="flex items-center gap-3 w-full p-3 hover:bg-slate-800 rounded-lg text-sm font-medium text-slate-400 transition">
-            <History className="w-5 h-5" /> Analytics
-          </button>
-          <button className="flex items-center gap-3 w-full p-3 hover:bg-slate-800 rounded-lg text-sm font-medium text-slate-400 transition">
-            <MessageSquare className="w-5 h-5" /> SMS Logs
-          </button>
+        <nav class="space-y-2 mb-10">
+            <a href="#" class="flex items-center gap-3 w-full p-3 bg-blue-600 rounded-lg text-sm font-medium transition-colors">
+                <i data-lucide="trending-up" class="w-5 h-5"></i> Dashboard
+            </a>
+            <a href="#" class="flex items-center gap-3 w-full p-3 hover:bg-slate-800 rounded-lg text-sm font-medium text-slate-400 transition-colors">
+                <i data-lucide="user" class="w-5 h-5"></i> Guest Directory
+            </a>
+            <a href="#" class="flex items-center gap-3 w-full p-3 hover:bg-slate-800 rounded-lg text-sm font-medium text-slate-400 transition-colors">
+                <i data-lucide="history" class="w-5 h-5"></i> Analytics
+            </a>
+            <a href="#" class="flex items-center gap-3 w-full p-3 hover:bg-slate-800 rounded-lg text-sm font-medium text-slate-400 transition-colors">
+                <i data-lucide="message-square" class="w-5 h-5"></i> SMS Logs
+            </a>
         </nav>
 
-        <div className="mt-auto pt-10">
-          <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
-            <p className="text-xs text-slate-500 mb-1 font-semibold uppercase tracking-wider">System Link</p>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-              <span className="text-sm">API Online</span>
+        <div class="mt-auto pt-10">
+            <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                <p class="text-xs text-slate-500 mb-1 font-semibold uppercase tracking-wider">System Link</p>
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                    <span class="text-sm">API Online</span>
+                </div>
             </div>
-          </div>
         </div>
-      </aside>
+    </aside>
 
-      {/* Main Content */}
-      <main className="lg:ml-64 p-4 md:p-8">
-        <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-8">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Call Operations</h1>
-            <p className="text-gray-500 text-sm">Monitor live property manager activity</p>
-          </div>
-          
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex items-center bg-white border border-gray-200 rounded-lg shadow-sm px-3 py-2">
-              <Calendar className="w-4 h-4 text-gray-400 mr-2" />
-              <input 
-                type="date" 
-                className="text-sm focus:outline-none bg-transparent font-medium"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-              />
-            </div>
-
-            <div className="relative flex-1 md:flex-none">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <input 
-                type="text" 
-                placeholder="Search phone, guest or manager..."
-                className="pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-72 shadow-sm font-medium"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-
-            <button 
-              onClick={simulateIncomingCall}
-              className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 transition shadow-md shrink-0 active:scale-95"
-            >
-              <Plus className="w-4 h-4" /> <span className="hidden sm:inline">Simulate Call</span>
-            </button>
-          </div>
-        </header>
-
-        {/* Metrics */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
-          <StatCard 
-            title="Active Now" 
-            value={calls.filter(c => c.status === 'Ongoing').length} 
-            subtext="In progress" 
-            icon={Activity} 
-            colorClass="text-blue-600" 
-          />
-          <StatCard 
-            title="Missed" 
-            value={filteredCalls.filter(c => c.status === 'Missed').length} 
-            subtext="On selected date" 
-            icon={PhoneMissed} 
-            colorClass="text-red-600" 
-          />
-          <StatCard 
-            title="Completed" 
-            value={filteredCalls.filter(c => c.status === 'Completed').length} 
-            subtext="Handled successfully" 
-            icon={CheckCircle2} 
-            colorClass="text-emerald-600" 
-          />
-          <StatCard 
-            title="Total Volume" 
-            value={filteredCalls.length} 
-            subtext="Filtered total" 
-            icon={Phone} 
-            colorClass="text-indigo-600" 
-          />
-        </div>
-
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-          {/* Main List */}
-          <div className="xl:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-            <div className="p-6 border-b border-gray-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <h2 className="font-bold text-lg">Live Call Feed</h2>
-              <div className="flex gap-1 bg-gray-100 p-1 rounded-lg self-stretch sm:self-auto">
-                {['All', 'Ongoing', 'Completed', 'Missed'].map(s => (
-                  <button 
-                    key={s}
-                    onClick={() => setFilter(s)}
-                    className={`flex-1 sm:flex-none px-3 py-1.5 text-xs font-semibold rounded-md transition ${filter === s ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
+    <!-- Main Content -->
+    <main class="lg:ml-64 p-4 md:p-8">
+        <!-- Header -->
+        <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Call Operations</h1>
+                <p class="text-gray-500 text-sm">Monitor live property manager activity</p>
             </div>
             
-            <div className="overflow-x-auto">
-              <table className="w-full text-left min-w-[600px]">
-                <thead className="bg-gray-50 text-xs font-bold text-gray-500 uppercase tracking-wider">
-                  <tr>
-                    <th className="px-6 py-4">Guest Details</th>
-                    <th className="px-6 py-4">Source</th>
-                    <th className="px-6 py-4">Manager</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50 text-sm">
-                  {filteredCalls.map(call => (
-                    <tr key={call.id} className="hover:bg-gray-50/50 transition">
-                      <td className="px-6 py-4">
-                        <div className="font-bold text-gray-900">{call.name}</div>
-                        <div className="text-gray-500 text-xs font-mono">{call.number}</div>
-                        <div className="text-[10px] text-gray-400 mt-1 uppercase font-medium">{call.time} • {call.duration}</div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-tighter border
-                          ${call.source === 'Airbnb' ? 'bg-rose-50 text-rose-600 border-rose-100' : 
-                            call.source === 'Booking.com' ? 'bg-blue-50 text-blue-600 border-blue-100' : 
-                            'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
-                          {call.source}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${call.manager === 'None' ? 'bg-gray-100 text-gray-400' : 'bg-indigo-100 text-indigo-600'}`}>
-                            {call.manager === 'None' ? '?' : call.manager[0]}
-                          </div>
-                          <span className={`font-medium ${call.manager === 'None' ? 'text-gray-400 italic' : 'text-gray-700'}`}>
-                            {call.manager}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-full 
-                            ${call.status === 'Completed' ? 'bg-emerald-500' : 
-                              call.status === 'Ongoing' ? 'bg-blue-500 animate-ping' : 'bg-red-500'}`}>
-                          </span>
-                          <span className={`font-bold ${call.status === 'Completed' ? 'text-emerald-700' : call.status === 'Ongoing' ? 'text-blue-700' : 'text-red-700'}`}>
-                            {call.status}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        {call.status === 'Missed' ? (
-                          <button className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 transition flex items-center justify-center gap-1 ml-auto shadow-sm">
-                            Call Back
-                          </button>
-                        ) : (
-                          <button className="text-gray-400 hover:text-blue-600 p-2 transition">
-                            <ExternalLink className="w-4 h-4" />
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="relative flex items-center bg-white border border-gray-200 rounded-lg shadow-sm px-3 py-2">
+                    <i data-lucide="calendar" class="w-4 h-4 text-gray-400 mr-2"></i>
+                    <input type="date" id="datePicker" class="text-sm focus:outline-none bg-transparent font-medium">
+                </div>
 
-          {/* Side Panels */}
-          <div className="space-y-6">
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-              <h2 className="font-bold text-lg mb-4">Manager Breakdown</h2>
-              <div className="space-y-4">
-                {[
-                  { name: 'Vikram', active: 3, color: 'bg-indigo-500' },
-                  { name: 'Priya', active: 5, color: 'bg-purple-500' },
-                  { name: 'Rahul', active: 2, color: 'bg-blue-500' }
-                ].map((m, i) => (
-                  <div key={i} className="flex items-center justify-between group cursor-default">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-2 h-8 rounded-full ${m.color}`}></div>
-                      <div>
-                        <p className="text-sm font-bold text-gray-800">{m.name}</p>
-                        <p className="text-[10px] text-gray-400 font-bold uppercase">{m.active} calls today</p>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-gray-500 transition" />
-                  </div>
-                ))}
-              </div>
-            </div>
+                <div class="relative flex-1 md:flex-none">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+                    <input type="text" id="searchInput" placeholder="Search phone, guest or manager..." class="pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-72 shadow-sm font-medium">
+                </div>
 
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-              <h2 className="font-bold text-lg mb-4 text-gray-900">Recent Activity</h2>
-              <div className="space-y-4">
-                <div className="flex gap-4 p-3 hover:bg-gray-50 rounded-lg transition group">
-                  <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                    <CheckCircle2 className="w-4 h-4 text-blue-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">Inquiry Resolved</p>
-                    <p className="text-xs text-gray-500 italic">Handled by Priya • 2m ago</p>
-                  </div>
-                </div>
-                <div className="flex gap-4 p-3 hover:bg-gray-50 rounded-lg transition">
-                  <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-                    <PhoneMissed className="w-4 h-4 text-red-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-red-700">Action Required</p>
-                    <p className="text-xs text-gray-500 italic">Unanswered from Booking.com</p>
-                  </div>
-                </div>
-                <div className="flex gap-4 p-3 hover:bg-gray-50 rounded-lg transition">
-                  <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
-                    <Plus className="w-4 h-4 text-emerald-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">New Direct Lead</p>
-                    <p className="text-xs text-gray-500 italic">Call incoming from Vikram's line</p>
-                  </div>
-                </div>
-              </div>
+                <button onclick="simulateCall()" class="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 transition shadow-md shrink-0 active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Simulate Call
+                </button>
             </div>
-          </div>
+        </header>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8" id="statsContainer">
+            <!-- Stats injected by JS -->
         </div>
-      </main>
-    </div>
-  );
-}
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+            <!-- Call Feed -->
+            <div class="xl:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+                <div class="p-6 border-b border-gray-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <h2 class="font-bold text-lg">Live Call Feed</h2>
+                    <div class="flex gap-1 bg-gray-100 p-1 rounded-lg" id="filterTabs">
+                        <button onclick="setFilter('All')" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-md transition bg-white text-blue-600 shadow-sm" data-filter="All">All</button>
+                        <button onclick="setFilter('Ongoing')" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-md transition text-gray-500" data-filter="Ongoing">Ongoing</button>
+                        <button onclick="setFilter('Completed')" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-md transition text-gray-500" data-filter="Completed">Completed</button>
+                        <button onclick="setFilter('Missed')" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-md transition text-gray-500" data-filter="Missed">Missed</button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left min-w-[600px]">
+                        <thead class="bg-gray-50 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                            <tr>
+                                <th class="px-6 py-4">Guest Details</th>
+                                <th class="px-6 py-4">Source</th>
+                                <th class="px-6 py-4">Manager</th>
+                                <th class="px-6 py-4">Status</th>
+                                <th class="px-6 py-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="callTableBody" class="divide-y divide-gray-50 text-sm">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Side Panels -->
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="font-bold text-lg mb-4">Manager Breakdown</h2>
+                    <div id="managerBreakdown" class="space-y-4">
+                        <!-- Breakdown injected by JS -->
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="font-bold text-lg mb-4 text-gray-900 font-bold">Recent Activity</h2>
+                    <div class="space-y-4">
+                        <div class="flex gap-4 p-3 hover:bg-gray-50 rounded-lg transition group">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Inquiry Resolved</p>
+                                <p class="text-xs text-gray-500 italic">Handled by Priya • 2m ago</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-3 hover:bg-gray-50 rounded-lg transition">
+                            <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                                <i data-lucide="phone-missed" class="w-4 h-4 text-red-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-red-700 font-bold">Action Required</p>
+                                <p class="text-xs text-gray-500 italic">Unanswered from Booking.com</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- State Management ---
+        const getTodayDate = () => new Date().toISOString().split('T')[0];
+        
+        let state = {
+            calls: [
+                { id: '1', number: '+91 98765 43210', name: 'Rahul Sharma', time: '10:30 AM', date: getTodayDate(), status: 'Completed', duration: '5m 12s', source: 'Direct', manager: 'Vikram' },
+                { id: '2', number: '+91 88822 11000', name: 'Unknown', time: '11:15 AM', date: getTodayDate(), status: 'Ongoing', duration: 'Live', source: 'Booking.com', manager: 'Priya' },
+                { id: '3', number: '+91 77766 55443', name: 'Sarah Miller', time: '12:05 PM', date: getTodayDate(), status: 'Completed', duration: '2m 45s', source: 'Airbnb', manager: 'Rahul' },
+                { id: '4', number: '+91 90000 12345', name: 'Amit Varma', time: '01:20 PM', date: getTodayDate(), status: 'Missed', duration: '0s', source: 'Direct', manager: 'None' }
+            ],
+            filter: 'All',
+            searchTerm: '',
+            selectedDate: getTodayDate()
+        };
+
+        // --- Render Functions ---
+        function render() {
+            renderStats();
+            renderTable();
+            renderManagers();
+            lucide.createIcons();
+        }
+
+        function renderStats() {
+            const filtered = state.calls.filter(c => c.date === state.selectedDate);
+            const ongoing = state.calls.filter(c => c.status === 'Ongoing').length;
+            const missed = filtered.filter(c => c.status === 'Missed').length;
+            const completed = filtered.filter(c => c.status === 'Completed').length;
+
+            const stats = [
+                { title: 'Active Now', value: ongoing, sub: 'In progress', icon: 'activity', color: 'text-blue-600' },
+                { title: 'Missed', value: missed, sub: 'On selected date', icon: 'phone-missed', color: 'text-red-600' },
+                { title: 'Completed', value: completed, sub: 'Handled successfully', icon: 'check-circle-2', color: 'text-emerald-600' },
+                { title: 'Total Volume', value: filtered.length, sub: 'Filtered total', icon: 'phone', color: 'text-indigo-600' }
+            ];
+
+            document.getElementById('statsContainer').innerHTML = stats.map(s => `
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-start justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">${s.title}</p>
+                        <h3 class="text-3xl font-bold mt-1 text-gray-900">${s.value}</h3>
+                        <p class="text-xs mt-2 font-medium ${s.color}">${s.sub}</p>
+                    </div>
+                    <div class="p-3 rounded-lg bg-opacity-10 ${s.color.replace('text-', 'bg-')}">
+                        <i data-lucide="${s.icon}" class="w-6 h-6 ${s.color}"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('callTableBody');
+            const filtered = state.calls.filter(call => {
+                const matchesFilter = state.filter === 'All' || call.status === state.filter;
+                const matchesSearch = call.number.includes(state.searchTerm) || 
+                                      call.name.toLowerCase().includes(state.searchTerm.toLowerCase()) ||
+                                      call.manager.toLowerCase().includes(state.searchTerm.toLowerCase());
+                const matchesDate = call.date === state.selectedDate;
+                return matchesFilter && matchesSearch && matchesDate;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-12 text-center text-gray-400 italic">No call logs found for this criteria.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(call => `
+                <tr class="hover:bg-gray-50/50 transition">
+                    <td class="px-6 py-4">
+                        <div class="font-bold text-gray-900">${call.name}</div>
+                        <div class="text-gray-500 text-xs font-mono">${call.number}</div>
+                        <div class="text-[10px] text-gray-400 mt-1 uppercase font-medium">${call.time} • ${call.duration}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-tighter border 
+                            ${call.source === 'Airbnb' ? 'bg-rose-50 text-rose-600 border-rose-100' : 
+                              call.source === 'Booking.com' ? 'bg-blue-50 text-blue-600 border-blue-100' : 
+                              'bg-emerald-50 text-emerald-600 border-emerald-100'}">
+                            ${call.source}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${call.manager === 'None' ? 'bg-gray-100 text-gray-400' : 'bg-indigo-100 text-indigo-600'}">
+                                ${call.manager === 'None' ? '?' : call.manager[0]}
+                            </div>
+                            <span class="font-medium ${call.manager === 'None' ? 'text-gray-400 italic' : 'text-gray-700'}">
+                                ${call.manager}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full ${call.status === 'Completed' ? 'bg-emerald-500' : call.status === 'Ongoing' ? 'bg-blue-500 animate-ping' : 'bg-red-500'}"></span>
+                            <span class="font-bold ${call.status === 'Completed' ? 'text-emerald-700' : call.status === 'Ongoing' ? 'text-blue-700' : 'text-red-700'}">${call.status}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        ${call.status === 'Missed' ? 
+                            `<button class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 transition shadow-sm">Call Back</button>` : 
+                            `<button class="text-gray-400 hover:text-blue-600 p-2"><i data-lucide="external-link" class="w-4 h-4"></i></button>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderManagers() {
+            const managers = [
+                { name: 'Vikram', color: 'bg-indigo-500' },
+                { name: 'Priya', color: 'bg-purple-500' },
+                { name: 'Rahul', color: 'bg-blue-500' }
+            ];
+
+            document.getElementById('managerBreakdown').innerHTML = managers.map(m => {
+                const count = state.calls.filter(c => c.manager === m.name && c.date === state.selectedDate).length;
+                return `
+                    <div class="flex items-center justify-between group cursor-default">
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-8 rounded-full ${m.color}"></div>
+                            <div>
+                                <p class="text-sm font-bold text-gray-800">${m.name}</p>
+                                <p class="text-[10px] text-gray-400 font-bold uppercase">${count} calls on this date</p>
+                            </div>
+                        </div>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-gray-300 group-hover:text-gray-500 transition"></i>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Event Listeners ---
+        function setFilter(filter) {
+            state.filter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+                    btn.classList.remove('text-gray-500');
+                } else {
+                    btn.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+                    btn.classList.add('text-gray-500');
+                }
+            });
+            render();
+        }
+
+        document.getElementById('datePicker').addEventListener('change', (e) => {
+            state.selectedDate = e.target.value;
+            render();
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            state.searchTerm = e.target.value;
+            render();
+        });
+
+        function simulateCall() {
+            const sources = ['Airbnb', 'Booking.com', 'Direct'];
+            const managers = ['Vikram', 'Priya', 'Rahul', 'Anita'];
+            const statuses = ['Completed', 'Missed', 'Ongoing'];
+            
+            const randomSource = sources[Math.floor(Math.random() * sources.length)];
+            const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+            const randomManager = randomStatus === 'Missed' ? 'None' : managers[Math.floor(Math.random() * managers.length)];
+            
+            const newCall = {
+                id: Date.now().toString(),
+                number: `+91 ${Math.floor(7000000000 + Math.random() * 2999999999)}`,
+                name: 'New Inquiry',
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                date: state.selectedDate,
+                status: randomStatus,
+                duration: randomStatus === 'Ongoing' ? 'Live' : (randomStatus === 'Missed' ? '0s' : '2m 15s'),
+                source: randomSource,
+                manager: randomManager
+            };
+            
+            state.calls.unshift(newCall);
+            render();
+        }
+
+        // --- Initialization ---
+        window.onload = () => {
+            document.getElementById('datePicker').value = state.selectedDate;
+            render();
+        };
+    </script>
+</body>
+</html>
